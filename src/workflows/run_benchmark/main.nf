@@ -681,7 +681,13 @@ def removeKeys(map, keys) {
  * This function returns a workflow that expands a channel by creating multiple variants
  * for each method that has parameter sets defined in state.method_parameters.
  * Each variant gets a unique ID and stores the method configuration in the state.
- * 
+ *
+ * By default the expansion is a star matrix around state.default_methods: a chain may
+ * deviate from the defaults in exactly one place, either by using one non-default method
+ * or by using one parameter sweep variant. When state.combinatorial is true that
+ * constraint is lifted and the expansion becomes the full cartesian product of the
+ * selected methods (and of their sweep variants) across all steps.
+ *
  * @param methods List of component objects to potentially expand
  * @param method_type String identifying the method type (e.g., "segmentation")
  * @param selected_methods_key Key in state containing the list of selected methods
@@ -696,6 +702,7 @@ def expandChannelWithParameterSets(methods, method_type, selected_methods_key) {
       | flatMap { id, state ->
         def selected_methods = state[selected_methods_key]
         def default_methods = state.default_methods ?: []
+        def combinatorial = state.combinatorial ?: false
         def results = []
         
         methods.each { comp ->
@@ -708,9 +715,11 @@ def expandChannelWithParameterSets(methods, method_type, selected_methods_key) {
           
           // Check constraint: at most one non-default method or parameter set variant
           // Count non-default items in previous steps (both non-default methods and variants)
-          def has_non_default = state.steps.any { step ->
-            step.component_id != null && 
-            (!(step.component_id in default_methods) || 
+          // In combinatorial mode this constraint is lifted entirely, so every selected
+          // method is combined with every selection made at the previous steps.
+          def has_non_default = !combinatorial && state.steps.any { step ->
+            step.component_id != null &&
+            (!(step.component_id in default_methods) ||
              (step.component_variant != null && step.component_id != step.component_variant))
           }
           
@@ -760,8 +769,11 @@ def expandChannelWithParameterSets(methods, method_type, selected_methods_key) {
                 if (!(parVals instanceof Collection)) parVals = [parVals]
                 parVals.each { val ->
                   def args = default_args + [(parName): val]
-                  def variant_name = "${comp_name}_${parName}_${val}"
-                  def variant_id = "${id}/${method_type}_${variant_name}"
+                  // .toString() is load-bearing: a bare GString is serialized into
+                  // score_uns.yaml as an empty !!org.codehaus.groovy.runtime.GStringImpl
+                  // object, losing the variant name.
+                  def variant_name = "${comp_name}_${parName}_${val}".toString()
+                  def variant_id = "${id}/${method_type}_${variant_name}".toString()
                   def variant_state = state + [
                     current_method_id: comp_name,
                     current_method_variant: variant_name,

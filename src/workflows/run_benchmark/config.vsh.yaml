@@ -55,8 +55,26 @@ argument_groups:
           A list of default methods that are always run in combination with all
           other methods. If this is set it should contain a single method from
           each step.
+
+          Only used when `combinatorial` is false.
         type: string
         multiple: true
+      - name: "--combinatorial"
+        description: |
+          Run the full cartesian product of the selected methods instead of a
+          star matrix around `default_methods`.
+
+          When false (the default), every chain deviates from `default_methods`
+          in exactly one place: either one non-default method, or one parameter
+          sweep variant. When true, every selected method at every step is
+          combined with every selected method at every other step, and
+          `default_methods` is ignored.
+
+          Beware that this multiplies: the number of chains is the product of
+          the number of selected methods per step, and any `sweep` entries in
+          `method_parameters_yaml` multiply on top of that at every step.
+        type: boolean
+        default: false
       - name: "--segmentation_methods"
         description: |
           A list of segmentation methods to run.
