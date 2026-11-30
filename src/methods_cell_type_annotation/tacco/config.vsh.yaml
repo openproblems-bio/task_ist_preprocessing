@@ -46,7 +46,10 @@ engines:
     image: openproblems/base_python:1
     setup:
       - type: python
-        pypi: [anndata, numpy, tacco]
+        # pandas must stay <3: tacco's filter_reference_genes does an in-place
+        # `profiles += 1e-30` on the result of `DataFrame.to_numpy()`, which pandas 3
+        # returns as a read-only (copy-on-write) array -> "output array is read-only".
+        pypi: ["anndata>=0.12.0,<0.13", numpy, tacco, "pandas<3"]
   - type: native
 
 runners:

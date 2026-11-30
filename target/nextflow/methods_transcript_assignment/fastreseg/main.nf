@@ -4019,7 +4019,7 @@ meta = [
     "engine" : "docker|native",
     "output" : "target/nextflow/methods_transcript_assignment/fastreseg",
     "viash_version" : "0.9.7",
-    "git_commit" : "31019864680c27ed11c4a9dedc1a3231d8fdb080",
+    "git_commit" : "412baa0ef210a9a02ec0372f2d5bde258e4c4a35",
     "git_remote" : "https://github.com/openproblems-bio/task_ist_preprocessing"
   },
   "package_config" : {

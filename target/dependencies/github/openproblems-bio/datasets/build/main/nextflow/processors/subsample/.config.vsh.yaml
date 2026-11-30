@@ -12,7 +12,7 @@ argument_groups:
       as well as a PCA embedding, HVG selection and a kNN graph."
     info:
       format:
-        type: "h5ad"
+        type: "anndata_zarr"
         obsp:
         - type: "double"
           name: "knn_distances"
@@ -50,11 +50,6 @@ argument_groups:
           type: "string"
           description: "Long description of the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
-          required: false
-          multiple: true
         - name: "dataset_technology"
           type: "string"
           description: "The technology used to generate the dataset."
@@ -71,7 +66,7 @@ argument_groups:
           name: "normalization_id"
           description: "Which normalization was used"
           required: true
-        - type: "double"
+        - type: "object"
           name: "pca_variance"
           description: "The PCA variance objects."
           required: true
@@ -138,7 +133,7 @@ argument_groups:
           name: "assay_ontology_term_id"
           description: "Experimental Factor Ontology (`EFO:`) term identifier for\
             \ the assay, providing a standardized reference to the assay type."
-          required: false
+          required: true
         - type: "string"
           name: "cell_type"
           description: "Classification of the cell type based on its characteristics\
@@ -148,7 +143,7 @@ argument_groups:
           name: "cell_type_ontology_term_id"
           description: "Cell Ontology (`CL:`) term identifier for the cell type, offering\
             \ a standardized reference to the specific cell classification."
-          required: false
+          required: true
         - type: "string"
           name: "development_stage"
           description: "Stage of development of the organism or tissue from which\
@@ -163,7 +158,7 @@ argument_groups:
             If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`),\
             \ then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\n\
             Otherwise, the Uberon (`UBERON:`) ontology is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "disease"
           description: "Information on any disease or pathological condition associated\
@@ -175,7 +170,7 @@ argument_groups:
             \ disease classification and referencing.\n\nMust be a term from the Mondo\
             \ Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the\
             \ Phenotype And Trait Ontology (`PATO:`).\n"
-          required: false
+          required: true
         - type: "string"
           name: "donor_id"
           description: "Identifier for the donor from whom the cell sample is obtained."
@@ -195,7 +190,7 @@ argument_groups:
           description: "Ontology term identifier for the organism, providing a standardized\
             \ reference for the organism.\n\nMust be a term from the NCBI Taxonomy\
             \ Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "self_reported_ethnicity"
           description: "Ethnicity of the donor as self-reported, relevant for studies\
@@ -207,7 +202,7 @@ argument_groups:
             \ providing a standardized reference for ethnic classifications.\n\nIf\
             \ the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`),\
             \ then the Human Ancestry Ontology (`HANCESTRO:`) is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "sex"
           description: "Biological sex of the donor or source organism, crucial for\
@@ -218,7 +213,7 @@ argument_groups:
           description: "Ontology term identifier for the biological sex, ensuring\
             \ standardized classification of sex. Only `PATO:0000383`, `PATO:0000384`\
             \ and `PATO:0001340` are allowed."
-          required: false
+          required: true
         - type: "string"
           name: "suspension_type"
           description: "Type of suspension or medium in which the cells were stored\
@@ -237,7 +232,7 @@ argument_groups:
             \ term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the\
             \ Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`,\
             \ `CL:0000257` or `CL:0000548`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "tissue_general"
           description: "General category or classification of the tissue, useful for\
@@ -267,7 +262,7 @@ argument_groups:
           description: "The size factors created by the normalisation method, if any."
           required: false
     example:
-    - "resources_test/common/pancreas/dataset.h5ad"
+    - "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr"
     must_exist: true
     create_parent: true
     required: true
@@ -282,7 +277,7 @@ argument_groups:
       as well as a PCA embedding, HVG selection and a kNN graph."
     info:
       format:
-        type: "h5ad"
+        type: "anndata_zarr"
         obsp:
         - type: "double"
           name: "knn_distances"
@@ -320,11 +315,6 @@ argument_groups:
           type: "string"
           description: "Long description of the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
-          required: false
-          multiple: true
         - name: "dataset_technology"
           type: "string"
           description: "The technology used to generate the dataset."
@@ -341,7 +331,7 @@ argument_groups:
           name: "normalization_id"
           description: "Which normalization was used"
           required: true
-        - type: "double"
+        - type: "object"
           name: "pca_variance"
           description: "The PCA variance objects."
           required: true
@@ -408,7 +398,7 @@ argument_groups:
           name: "assay_ontology_term_id"
           description: "Experimental Factor Ontology (`EFO:`) term identifier for\
             \ the assay, providing a standardized reference to the assay type."
-          required: false
+          required: true
         - type: "string"
           name: "cell_type"
           description: "Classification of the cell type based on its characteristics\
@@ -418,7 +408,7 @@ argument_groups:
           name: "cell_type_ontology_term_id"
           description: "Cell Ontology (`CL:`) term identifier for the cell type, offering\
             \ a standardized reference to the specific cell classification."
-          required: false
+          required: true
         - type: "string"
           name: "development_stage"
           description: "Stage of development of the organism or tissue from which\
@@ -433,7 +423,7 @@ argument_groups:
             If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`),\
             \ then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\n\
             Otherwise, the Uberon (`UBERON:`) ontology is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "disease"
           description: "Information on any disease or pathological condition associated\
@@ -445,7 +435,7 @@ argument_groups:
             \ disease classification and referencing.\n\nMust be a term from the Mondo\
             \ Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the\
             \ Phenotype And Trait Ontology (`PATO:`).\n"
-          required: false
+          required: true
         - type: "string"
           name: "donor_id"
           description: "Identifier for the donor from whom the cell sample is obtained."
@@ -465,7 +455,7 @@ argument_groups:
           description: "Ontology term identifier for the organism, providing a standardized\
             \ reference for the organism.\n\nMust be a term from the NCBI Taxonomy\
             \ Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "self_reported_ethnicity"
           description: "Ethnicity of the donor as self-reported, relevant for studies\
@@ -477,7 +467,7 @@ argument_groups:
             \ providing a standardized reference for ethnic classifications.\n\nIf\
             \ the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`),\
             \ then the Human Ancestry Ontology (`HANCESTRO:`) is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "sex"
           description: "Biological sex of the donor or source organism, crucial for\
@@ -488,7 +478,7 @@ argument_groups:
           description: "Ontology term identifier for the biological sex, ensuring\
             \ standardized classification of sex. Only `PATO:0000383`, `PATO:0000384`\
             \ and `PATO:0001340` are allowed."
-          required: false
+          required: true
         - type: "string"
           name: "suspension_type"
           description: "Type of suspension or medium in which the cells were stored\
@@ -507,7 +497,7 @@ argument_groups:
             \ term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the\
             \ Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`,\
             \ `CL:0000257` or `CL:0000548`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "tissue_general"
           description: "General category or classification of the tissue, useful for\
@@ -537,7 +527,7 @@ argument_groups:
           description: "The size factors created by the normalisation method, if any."
           required: false
     example:
-    - "resources_test/common/pancreas/dataset.h5ad"
+    - "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr"
     must_exist: true
     create_parent: true
     required: false
@@ -552,7 +542,7 @@ argument_groups:
       as well as a PCA embedding, HVG selection and a kNN graph."
     info:
       format:
-        type: "h5ad"
+        type: "anndata_zarr"
         obsp:
         - type: "double"
           name: "knn_distances"
@@ -590,11 +580,6 @@ argument_groups:
           type: "string"
           description: "Long description of the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
-          required: false
-          multiple: true
         - name: "dataset_technology"
           type: "string"
           description: "The technology used to generate the dataset."
@@ -611,7 +596,7 @@ argument_groups:
           name: "normalization_id"
           description: "Which normalization was used"
           required: true
-        - type: "double"
+        - type: "object"
           name: "pca_variance"
           description: "The PCA variance objects."
           required: true
@@ -678,7 +663,7 @@ argument_groups:
           name: "assay_ontology_term_id"
           description: "Experimental Factor Ontology (`EFO:`) term identifier for\
             \ the assay, providing a standardized reference to the assay type."
-          required: false
+          required: true
         - type: "string"
           name: "cell_type"
           description: "Classification of the cell type based on its characteristics\
@@ -688,7 +673,7 @@ argument_groups:
           name: "cell_type_ontology_term_id"
           description: "Cell Ontology (`CL:`) term identifier for the cell type, offering\
             \ a standardized reference to the specific cell classification."
-          required: false
+          required: true
         - type: "string"
           name: "development_stage"
           description: "Stage of development of the organism or tissue from which\
@@ -703,7 +688,7 @@ argument_groups:
             If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`),\
             \ then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\n\
             Otherwise, the Uberon (`UBERON:`) ontology is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "disease"
           description: "Information on any disease or pathological condition associated\
@@ -715,7 +700,7 @@ argument_groups:
             \ disease classification and referencing.\n\nMust be a term from the Mondo\
             \ Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the\
             \ Phenotype And Trait Ontology (`PATO:`).\n"
-          required: false
+          required: true
         - type: "string"
           name: "donor_id"
           description: "Identifier for the donor from whom the cell sample is obtained."
@@ -735,7 +720,7 @@ argument_groups:
           description: "Ontology term identifier for the organism, providing a standardized\
             \ reference for the organism.\n\nMust be a term from the NCBI Taxonomy\
             \ Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "self_reported_ethnicity"
           description: "Ethnicity of the donor as self-reported, relevant for studies\
@@ -747,7 +732,7 @@ argument_groups:
             \ providing a standardized reference for ethnic classifications.\n\nIf\
             \ the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`),\
             \ then the Human Ancestry Ontology (`HANCESTRO:`) is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "sex"
           description: "Biological sex of the donor or source organism, crucial for\
@@ -758,7 +743,7 @@ argument_groups:
           description: "Ontology term identifier for the biological sex, ensuring\
             \ standardized classification of sex. Only `PATO:0000383`, `PATO:0000384`\
             \ and `PATO:0001340` are allowed."
-          required: false
+          required: true
         - type: "string"
           name: "suspension_type"
           description: "Type of suspension or medium in which the cells were stored\
@@ -777,7 +762,7 @@ argument_groups:
             \ term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the\
             \ Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`,\
             \ `CL:0000257` or `CL:0000548`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "tissue_general"
           description: "General category or classification of the tissue, useful for\
@@ -807,7 +792,7 @@ argument_groups:
           description: "The size factors created by the normalisation method, if any."
           required: false
     example:
-    - "resources_test/common/pancreas/dataset.h5ad"
+    - "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr"
     must_exist: true
     create_parent: true
     required: true
@@ -822,7 +807,7 @@ argument_groups:
       as well as a PCA embedding, HVG selection and a kNN graph."
     info:
       format:
-        type: "h5ad"
+        type: "anndata_zarr"
         obsp:
         - type: "double"
           name: "knn_distances"
@@ -860,11 +845,6 @@ argument_groups:
           type: "string"
           description: "Long description of the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
-          required: false
-          multiple: true
         - name: "dataset_technology"
           type: "string"
           description: "The technology used to generate the dataset."
@@ -881,7 +861,7 @@ argument_groups:
           name: "normalization_id"
           description: "Which normalization was used"
           required: true
-        - type: "double"
+        - type: "object"
           name: "pca_variance"
           description: "The PCA variance objects."
           required: true
@@ -948,7 +928,7 @@ argument_groups:
           name: "assay_ontology_term_id"
           description: "Experimental Factor Ontology (`EFO:`) term identifier for\
             \ the assay, providing a standardized reference to the assay type."
-          required: false
+          required: true
         - type: "string"
           name: "cell_type"
           description: "Classification of the cell type based on its characteristics\
@@ -958,7 +938,7 @@ argument_groups:
           name: "cell_type_ontology_term_id"
           description: "Cell Ontology (`CL:`) term identifier for the cell type, offering\
             \ a standardized reference to the specific cell classification."
-          required: false
+          required: true
         - type: "string"
           name: "development_stage"
           description: "Stage of development of the organism or tissue from which\
@@ -973,7 +953,7 @@ argument_groups:
             If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`),\
             \ then the Mouse Developmental Stages (`MmusDv:`) ontology is used.\n\
             Otherwise, the Uberon (`UBERON:`) ontology is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "disease"
           description: "Information on any disease or pathological condition associated\
@@ -985,7 +965,7 @@ argument_groups:
             \ disease classification and referencing.\n\nMust be a term from the Mondo\
             \ Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the\
             \ Phenotype And Trait Ontology (`PATO:`).\n"
-          required: false
+          required: true
         - type: "string"
           name: "donor_id"
           description: "Identifier for the donor from whom the cell sample is obtained."
@@ -1005,7 +985,7 @@ argument_groups:
           description: "Ontology term identifier for the organism, providing a standardized\
             \ reference for the organism.\n\nMust be a term from the NCBI Taxonomy\
             \ Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "self_reported_ethnicity"
           description: "Ethnicity of the donor as self-reported, relevant for studies\
@@ -1017,7 +997,7 @@ argument_groups:
             \ providing a standardized reference for ethnic classifications.\n\nIf\
             \ the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`),\
             \ then the Human Ancestry Ontology (`HANCESTRO:`) is used.\n"
-          required: false
+          required: true
         - type: "string"
           name: "sex"
           description: "Biological sex of the donor or source organism, crucial for\
@@ -1028,7 +1008,7 @@ argument_groups:
           description: "Ontology term identifier for the biological sex, ensuring\
             \ standardized classification of sex. Only `PATO:0000383`, `PATO:0000384`\
             \ and `PATO:0001340` are allowed."
-          required: false
+          required: true
         - type: "string"
           name: "suspension_type"
           description: "Type of suspension or medium in which the cells were stored\
@@ -1047,7 +1027,7 @@ argument_groups:
             \ term of `UBERON:0001062` (anatomical entity).\nFor cell cultures, the\
             \ Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`,\
             \ `CL:0000257` or `CL:0000548`.\n"
-          required: false
+          required: true
         - type: "string"
           name: "tissue_general"
           description: "General category or classification of the tissue, useful for\
@@ -1077,23 +1057,11 @@ argument_groups:
           description: "The size factors created by the normalisation method, if any."
           required: false
     example:
-    - "resources_test/common/pancreas/dataset.h5ad"
+    - "resources_test/common/cxg_mouse_pancreas_atlas/dataset.anndata.zarr"
     must_exist: true
     create_parent: true
     required: false
     direction: "output"
-    multiple: false
-    multiple_sep: ";"
-  - type: "string"
-    name: "--output_compression"
-    info: null
-    default:
-    - "gzip"
-    required: false
-    choices:
-    - "gzip"
-    - "lzf"
-    direction: "input"
     multiple: false
     multiple_sep: ";"
   - type: "integer"
@@ -1161,11 +1129,13 @@ resources:
 - type: "python_script"
   path: "script.py"
   is_executable: true
-description: "Subsample an h5ad file"
+- type: "file"
+  path: "mudata_utils.py"
+description: "Subsample an AnnData or MuData store"
 test_resources:
 - type: "file"
-  path: "resources_test/common/pancreas"
-  dest: "resources_test/common/pancreas"
+  path: "resources_test/common/cxg_mouse_pancreas_atlas"
+  dest: "resources_test/common/cxg_mouse_pancreas_atlas"
 - type: "python_script"
   path: "run_and_check_output.py"
   is_executable: true
@@ -1173,7 +1143,7 @@ test_resources:
   path: "test_script.py"
   is_executable: true
 - type: "file"
-  path: "pancreas"
+  path: "cxg_mouse_pancreas_atlas"
 info:
   type: "dataset_processor"
   type_info:
@@ -1223,8 +1193,6 @@ runners:
       midtime: "time = 4.h"
       hightime: "time = 8.h"
       veryhightime: "time = 24.h"
-    script:
-    - "process.errorStrategy = 'ignore'"
   debug: false
   container: "docker"
 engines:
@@ -1232,6 +1200,19 @@ engines:
   id: "docker"
   image: "openproblems/base_python:1"
   namespace_separator: "/"
+  setup:
+  - type: "python"
+    user: false
+    packages:
+    - "mudata==0.4.1"
+    upgrade: true
+  - type: "docker"
+    env:
+    - "ANNDATA_AUTO_SHARD_ZARR_V3=1"
+    - "OMP_NUM_THREADS=4"
+    - "OPENBLAS_NUM_THREADS=4"
+    - "MKL_NUM_THREADS=4"
+    - "NUMBA_NUM_THREADS=4"
   test_setup:
   - type: "python"
     user: false
@@ -1246,8 +1227,8 @@ build_info:
   engine: "docker"
   output: "target/nextflow/processors/subsample"
   executable: "target/nextflow/processors/subsample/main.nf"
-  viash_version: "0.9.4"
-  git_commit: "106edbdeae9775d71bdfb4e2dcca67e187dc843b"
+  viash_version: "0.9.7"
+  git_commit: "94cf557a10f7639dee310cf64365c3b8bd0ec38b"
   git_remote: "https://github.com/openproblems-bio/datasets"
 package_config:
   name: "datasets"
@@ -1255,15 +1236,18 @@ package_config:
   description: "Datasets for benchmarking open problems in single-cell analysis.\n"
   info:
     test_resources:
-    - type: "s3"
-      path: "s3://openproblems-data/resources_test/common"
-      dest: "resources_test/common"
+    - path: "lamin://openproblems/data-dev/collection/Ajn1Lo8zZomVzKtQ0006"
+      dest: "resources_test/common/cxg_mouse_pancreas_atlas"
+      strip_prefix: "resources_test/datasets/cxg_mouse_pancreas_atlas/"
+    - path: "lamin://openproblems/data-dev/collection/PnooFh88ZnOarg4G0002"
+      dest: "resources_test/common/openproblems_neurips2021"
+      strip_prefix: "resources_test/datasets/openproblems_neurips2021/"
   repositories:
   - type: "github"
     name: "openproblems"
     repo: "openproblems-bio/openproblems"
     tag: "build/main"
-  viash_version: "0.9.4"
+  viash_version: "0.9.7"
   source: "src"
   target: "target"
   config_mods:
@@ -1271,8 +1255,9 @@ package_config:
     , midmem : \"memory = 50.Gb\", highmem : \"memory = 100.Gb\", lowcpu : \"cpus\
     \ = 5\", midcpu : \"cpus = 15\", highcpu : \"cpus = 30\", lowtime : \"time = 1.h\"\
     , midtime : \"time = 4.h\", hightime : \"time = 8.h\", veryhightime : \"time =\
-    \ 24.h\" }\n.runners[.type == \"nextflow\"].config.script := \"process.errorStrategy\
-    \ = 'ignore'\"\n"
+    \ 24.h\" }\n.engines[.type == \"docker\"].setup += { type: \"docker\", env: [\"\
+    ANNDATA_AUTO_SHARD_ZARR_V3=1\", \"OMP_NUM_THREADS=4\", \"OPENBLAS_NUM_THREADS=4\"\
+    , \"MKL_NUM_THREADS=4\", \"NUMBA_NUM_THREADS=4\"] }\n"
   keywords:
   - "openproblems"
   - "benchmarking"
@@ -1281,7 +1266,7 @@ package_config:
   organization: "openproblems-bio"
   references:
     doi:
-    - "10.21203/rs.3.rs-4181617/v1"
+    - "10.1038/s41587-025-02694-w"
   links:
     repository: "https://github.com/openproblems-bio/datasets"
     docker_registry: "ghcr.io"
