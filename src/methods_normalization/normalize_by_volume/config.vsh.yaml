@@ -23,8 +23,14 @@ engines:
     image: openproblems/base_python:1
     setup:
       - type: python
+        # Pinned to match src/base/setup_spatialdata_partial.yaml: the rest of the pipeline
+        # runs pandas 2 / anndata 0.12. Left unpinned, pip resolves pandas 3, whose string
+        # dtype makes anndata write a nullable-string obs index that the downstream
+        # pandas-2 components cannot read back and rewrite.
         pypi: 
           - scanpy
+          - "pandas<3"
+          - "anndata>=0.12.0,<0.13"
   - type: native
 
 runners:

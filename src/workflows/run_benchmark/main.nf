@@ -681,7 +681,13 @@ def removeKeys(map, keys) {
  * This function returns a workflow that expands a channel by creating multiple variants
  * for each method that has parameter sets defined in state.method_parameters.
  * Each variant gets a unique ID and stores the method configuration in the state.
- * 
+ *
+ * By default the expansion is a star matrix around state.default_methods: a chain may
+ * deviate from the defaults in exactly one place, either by using one non-default method
+ * or by using one parameter sweep variant. When state.combinatorial is true that
+ * constraint is lifted and the expansion becomes the full cartesian product of the
+ * selected methods (and of their sweep variants) across all steps.
+ *
  * @param methods List of component objects to potentially expand
  * @param method_type String identifying the method type (e.g., "segmentation")
  * @param selected_methods_key Key in state containing the list of selected methods
@@ -694,87 +700,49 @@ def expandChannelWithParameterSets(methods, method_type, selected_methods_key) {
     main:
     output_ch = input_ch
       | flatMap { id, state ->
-        def selected_methods = state[selected_methods_key]
         def default_methods = state.default_methods ?: []
-        def results = []
-        
-        methods.each { comp ->
+
+        // A chain may still deviate from the defaults if none of its previous steps did,
+        // i.e. they all ran a default method with its default parameters.
+        def may_deviate = state.combinatorial || state.steps.every { step ->
+          step.component_id == null || (
+            step.component_id in default_methods &&
+            step.component_variant in [null, step.component_id]
+          )
+        }
+
+        methods.collectMany { comp ->
           def comp_name = comp.config.name
-          
-          // Check if method is selected
-          if (!checkItemAllowed(comp_name, selected_methods, null, selected_methods_key, "NA")) {
-            return
+          if (!checkItemAllowed(comp_name, state[selected_methods_key], null, selected_methods_key, "NA")) {
+            return []
           }
-          
-          // Check constraint: at most one non-default method or parameter set variant
-          // Count non-default items in previous steps (both non-default methods and variants)
-          def has_non_default = state.steps.any { step ->
-            step.component_id != null && 
-            (!(step.component_id in default_methods) || 
-             (step.component_variant != null && step.component_id != step.component_variant))
+          if (!may_deviate && !(comp_name in default_methods)) {
+            return []
           }
-          
-          // Get parameter sets for this method from state
-          def method_parameters = state.method_parameters
-          def spec = method_parameters ? method_parameters[comp_name] : null
-          
-          if (!spec) {
-            // No parameter sets defined, check if this is a non-default method
-            def is_non_default_method = !(comp_name in default_methods)
-            
-            // Skip if we already have a non-default item and this would be another
-            if (has_non_default && is_non_default_method) {
-              return
-            }
-            
-            // Use default
-            def new_id = "${id}/${method_type}_${comp_name}"
-            def new_state = state + [
-              current_method_id: comp_name,
-              current_method_variant: comp_name,
-              current_method_args: [:]
-            ]
-            results << [new_id, new_state]
-          } else {
-            def default_args = spec['default'] ?: [:]
-            def is_non_default_method = !(comp_name in default_methods)
-            
-            // Skip if we already have a non-default item and this is a non-default method
-            if (has_non_default && is_non_default_method) {
-              return
-            }
-            
-            // Add default variant
-            def new_id = "${id}/${method_type}_${comp_name}"
-            def new_state = state + [
-              current_method_id: comp_name,
-              current_method_variant: comp_name,
-              current_method_args: default_args
-            ]
-            results << [new_id, new_state]
-            
-            // Add parameter sweep variants only if no non-default item exists yet
-            def sweep = spec['sweep']
-            if (sweep instanceof Map && !has_non_default) {
-              sweep.each { parName, parVals ->
-                if (!(parVals instanceof Collection)) parVals = [parVals]
-                parVals.each { val ->
-                  def args = default_args + [(parName): val]
-                  def variant_name = "${comp_name}_${parName}_${val}"
-                  def variant_id = "${id}/${method_type}_${variant_name}"
-                  def variant_state = state + [
-                    current_method_id: comp_name,
-                    current_method_variant: variant_name,
-                    current_method_args: args
-                  ]
-                  results << [variant_id, variant_state]
-                }
+
+          // [variant_name, args] pairs: the method's defaults, plus one per sweep value
+          def spec = state.method_parameters?.get(comp_name) ?: [:]
+          def default_args = spec['default'] ?: [:]
+          def variants = [[comp_name, default_args]]
+          if (may_deviate && spec['sweep'] instanceof Map) {
+            spec['sweep'].each { par_name, par_vals ->
+              (par_vals instanceof Collection ? par_vals : [par_vals]).each { val ->
+                // Keep .toString() to make sure the GString is turned into a plain String
+                variants << ["${comp_name}_${par_name}_${val}".toString(), default_args + [(par_name): val]]
               }
             }
           }
+
+          variants.collect { variant_name, args ->
+            def new_id = "${id}/${method_type}_${variant_name}".toString()
+            def new_state = state + [
+              current_method_id: comp_name,
+              current_method_variant: variant_name,
+              current_method_args: args
+            ]
+            [new_id, new_state]
+          }
         }
-        
-        return results
       }
     
     emit:
