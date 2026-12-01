@@ -3850,7 +3850,7 @@ meta = [
     "engine" : "docker|native",
     "output" : "target/nextflow/metrics/similarity",
     "viash_version" : "0.9.7",
-    "git_commit" : "412baa0ef210a9a02ec0372f2d5bde258e4c4a35",
+    "git_commit" : "6e752417cc9059479c569e288fe86e237ba582dd",
     "git_remote" : "https://github.com/openproblems-bio/task_ist_preprocessing"
   },
   "package_config" : {

@@ -449,9 +449,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "spatialdata==0.8.0; python_version>='3.12'" "spatialdata>=0.7.3; python_version<'3.12'" "anndata>=0.12.0,<0.13" "zarr>=3.0.0"
 
 LABEL org.opencontainers.image.description="Companion container for running component control_methods permute_celltype_annotations"
-LABEL org.opencontainers.image.created="2026-11-30T10:19:15Z"
+LABEL org.opencontainers.image.created="2026-12-01T18:01:36Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_ist_preprocessing"
-LABEL org.opencontainers.image.revision="412baa0ef210a9a02ec0372f2d5bde258e4c4a35"
+LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
