@@ -60,7 +60,8 @@ def normalize_by_volume(
     Returns
     -------
     np.ndarray
-        If ``inplace=True``, ``adata.X`` is updated with the normalized values. 
+        If ``inplace=True``, ``adata.X`` (or ``adata.layers[layer]``) is reassigned with the
+        normalized values and ``None`` is returned.
         Otherwise, returns the normalized numpy array or sparse matrix
     """
     
@@ -78,26 +79,32 @@ def normalize_by_volume(
     volumes = adata.obs[volume_key].values.copy()
     norm_factors = target_volume / volumes
     
+    # Always scale a float copy and assign it back. `inplace_row_scale` only reaches `adata`
+    # when it mutates the stored array itself, and that cannot be relied on: counts are
+    # float32 (basic_count_aggregation) while `norm_factors` is float64, and the cast that
+    # reconciles them returns a NEW matrix. Scaling that copy without writing it back made
+    # this function a silent no-op -- `layers['normalized']` stayed equal to the raw counts
+    # and only log1p was applied. Both branches use `norm_factors` so dense and sparse
+    # inputs land on the same scale (the dense branch used to divide by `volumes` alone,
+    # dropping `target_volume`, and `np.divide(..., out=X)` additionally failed on ints).
     if issparse(X):
-        if X.dtype != norm_factors.dtype:
-            X = X.astype(np.float64)
-            norm_factors = norm_factors.astype(np.float64)
-        if inplace:
-            sparsefuncs.inplace_row_scale(X, norm_factors)
-        else:
-            X_norm = X.copy()
-            sparsefuncs.inplace_row_scale(X_norm, norm_factors)
+        X_norm = X.astype(norm_factors.dtype) if X.dtype != norm_factors.dtype else X.copy()
+        sparsefuncs.inplace_row_scale(X_norm, norm_factors)
     else:
-        if inplace:
-            np.divide(X, volumes[:,None], out=X)
-        else:
-            X_norm = X / volumes[:, None]
-    
+        # np.asarray(..., dtype=) may return X itself when the dtype already matches; the
+        # multiplication allocates a new array either way, so X is never written through.
+        X_norm = np.asarray(X, dtype=norm_factors.dtype) * norm_factors[:, None]
+
     if key_added:
         adata.obs[key_added] = norm_factors
-    
+
     if not inplace:
         return X_norm
+
+    if layer is None:
+        adata.X = X_norm
+    else:
+        adata.layers[layer] = X_norm
 
 
 ### Main function ###
@@ -111,6 +118,18 @@ adata.obs["volume"] = adata_volume.obs.loc[adata.obs["cell_id"].astype(str), "vo
 print('Normalizing by volume', flush=True)
 adata.layers['normalized'] = adata.layers['counts'].copy()
 normalize_by_volume(adata, layer="normalized", target_volume=par["target_volume"])
+
+# Guard against this step silently degrading back into a no-op: if the cells do not all
+# have the same volume, the scaled layer MUST differ from the counts it was copied from.
+# This is checked before log1p, which is monotonic and would mask nothing but is easier to
+# reason about on raw scaled values.
+if adata.obs["volume"].nunique() > 1 and adata.layers["counts"].sum() > 0:
+    max_abs_diff = abs(adata.layers["normalized"] - adata.layers["counts"]).max()
+    assert max_abs_diff > 0, (
+        "normalize_by_volume had no effect: layers['normalized'] still equals "
+        "layers['counts'] even though cell volumes differ."
+    )
+
 sc.pp.log1p(adata, layer="normalized")
 
 print('Writing output', flush=True)
