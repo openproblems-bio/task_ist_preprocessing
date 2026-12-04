@@ -453,9 +453,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "spatialdata==0.8.0; python_version>='3.12'" "spatialdata>=0.7.3; python_version<'3.12'" "anndata>=0.12.0,<0.13" "zarr>=3.0.0"
 
 LABEL org.opencontainers.image.description="Companion container for running component methods_count_aggregation basic_count_aggregation"
-LABEL org.opencontainers.image.created="2026-12-01T18:01:40Z"
+LABEL org.opencontainers.image.created="2026-12-04T08:23:46Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_ist_preprocessing"
-LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
+LABEL org.opencontainers.image.revision="aa97eb0e178702643f100a9d4238cdcfd3f4198b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

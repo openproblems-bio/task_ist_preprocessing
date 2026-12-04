@@ -452,9 +452,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "stardist" "tensorflow==2.18.0" "tf_keras==2.18.0" "numpy>=2.0.0,<2.2.0" "scipy<1.15.0"
 
 LABEL org.opencontainers.image.description="Companion container for running component methods_segmentation stardist"
-LABEL org.opencontainers.image.created="2026-12-01T18:01:37Z"
+LABEL org.opencontainers.image.created="2026-12-04T08:23:42Z"
 LABEL org.opencontainers.image.source="https://github.com/stardist/stardist"
-LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
+LABEL org.opencontainers.image.revision="aa97eb0e178702643f100a9d4238cdcfd3f4198b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

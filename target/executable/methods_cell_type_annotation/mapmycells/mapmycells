@@ -456,9 +456,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "numpy" "git+https://github.com/AllenInstitute/cell_type_mapper.git"
 
 LABEL org.opencontainers.image.description="Companion container for running component methods_cell_type_annotation mapmycells"
-LABEL org.opencontainers.image.created="2026-12-01T18:01:36Z"
+LABEL org.opencontainers.image.created="2026-12-04T08:23:42Z"
 LABEL org.opencontainers.image.source="https://github.com/AllenInstitute/cell_type_mapper"
-LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
+LABEL org.opencontainers.image.revision="aa97eb0e178702643f100a9d4238cdcfd3f4198b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

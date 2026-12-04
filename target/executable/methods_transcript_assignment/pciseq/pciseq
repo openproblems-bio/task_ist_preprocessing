@@ -456,9 +456,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "git+https://github.com/acycliq/pciSeq@issue_14"
 
 LABEL org.opencontainers.image.description="Companion container for running component methods_transcript_assignment pciseq"
-LABEL org.opencontainers.image.created="2026-12-01T18:01:38Z"
+LABEL org.opencontainers.image.created="2026-12-04T08:23:43Z"
 LABEL org.opencontainers.image.source="https://github.com/acycliq/pciSeq"
-LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
+LABEL org.opencontainers.image.revision="aa97eb0e178702643f100a9d4238cdcfd3f4198b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

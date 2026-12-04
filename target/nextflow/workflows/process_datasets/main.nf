@@ -4361,7 +4361,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "6e752417cc9059479c569e288fe86e237ba582dd",
+    "git_commit" : "aa97eb0e178702643f100a9d4238cdcfd3f4198b",
     "git_remote" : "https://github.com/openproblems-bio/task_ist_preprocessing"
   },
   "package_config" : {

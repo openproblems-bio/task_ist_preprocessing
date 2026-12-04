@@ -446,9 +446,9 @@ function ViashDockerfile {
 FROM amazon/aws-cli:latest
 ENTRYPOINT []
 LABEL org.opencontainers.image.description="Companion container for running component core fetch_task_execution"
-LABEL org.opencontainers.image.created="2026-12-01T18:01:40Z"
+LABEL org.opencontainers.image.created="2026-12-04T08:23:46Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_ist_preprocessing"
-LABEL org.opencontainers.image.revision="6e752417cc9059479c569e288fe86e237ba582dd"
+LABEL org.opencontainers.image.revision="aa97eb0e178702643f100a9d4238cdcfd3f4198b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
