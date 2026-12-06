@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 import anndata as ad
 import xarray as xr
+import shapely
+import geopandas as gpd
 import torch
 import spatialdata as sd
 from spatialdata.models import PointsModel
@@ -112,6 +114,71 @@ trans_segm_to_global = sd.transformations.get_transformation(sdata_segm["segment
 trans_global_to_transcripts = sd.transformations.get_transformation(sdata[par['transcripts_key']], get_all=True)[par['coordinate_system']].inverse()
 trans = sd.transformations.Sequence([trans_segm_to_global, trans_global_to_transcripts])
 boundaries = sd.transform(boundaries, trans, par['coordinate_system'])
+
+# Reduce every cell to ONE simple ring before flattening to vertices.
+#
+# WHY: the Xenium boundary schema below is one row per vertex, produced with
+# get_coordinates(), which concatenates ALL rings of a geometry with no separator. A
+# polygon with a hole therefore has its interior-ring vertices spliced into the outer ring,
+# and a MultiPolygon has its parts concatenated; segger rebuilds a polygon from that flat
+# list and gets a self-intersecting ring. It survives export and only blows up much later,
+# inside the `segger segment` subprocess, as
+#   GEOSException: TopologyException: unable to assign free hole to a shell
+# raised from segger/io/preprocessor.py `cells.intersection(nuclei)`.
+# Seen in run 1VtkvymBi1tbnN (de.NBI, MPII human-lung Xenium): deterministic, same
+# coordinate on both attempts, and ONLY on the cellposev4 segmentation. StarDist is
+# star-convex so its masks are always simply connected and flattening is lossless; a
+# general mask method (cellpose/SAM) emits ring-shaped and disconnected labels, and the
+# first such cell kills the whole run.
+#
+# LIMITATIONS of this normalisation (both deliberate, both only affect the boundary prior):
+#  1. A label whose mask is DISCONNECTED keeps only its largest part; the smaller fragments
+#     are dropped from the polygon. No transcripts are lost: assignment is by cell_id and
+#     is independent of the polygon, so those transcripts still reach the cell. Only the
+#     boundary handed to segger's GNN is less faithful than the mask.
+#  2. Dropping interior rings FILLS holes, so a genuinely ring-shaped cell has its area
+#     over-stated. segger uses these polygons only as a prior for building the graph (and,
+#     with --prediction-mode cell, for the cell/nucleus intersection), not as the reported
+#     segmentation, so the output cell boundaries are segger's own, not these.
+# Both are preferable to the alternative of emitting invalid geometry that fails opaquely
+# 14 minutes into a GPU job.
+def _largest_polygon(geom):
+    """Largest Polygon part of a Polygon / MultiPolygon / GeometryCollection."""
+    if geom.geom_type == "Polygon":
+        return geom
+    parts = [p for p in geom.geoms if p.geom_type == "Polygon" and not p.is_empty]
+    if not parts:
+        raise ValueError(f"segmentation label polygon has no usable Polygon part: {geom.geom_type}")
+    return max(parts, key=lambda p: p.area)
+
+
+print('Normalising boundary geometry (largest part, exterior ring only)', flush=True)
+_geoms = np.asarray(boundaries.geometry.values, dtype=object)
+assert not shapely.is_missing(_geoms).any(), "sd.to_polygons() produced a null geometry"
+_n_multi = int(sum(g.geom_type != "Polygon" for g in _geoms))
+if _n_multi:
+    print(f'  {_n_multi} disconnected label(s): keeping the largest part', flush=True)
+    _geoms = np.array([_largest_polygon(g) for g in _geoms], dtype=object)
+_n_holed = int((shapely.get_num_interior_rings(_geoms) > 0).sum())
+if _n_holed:
+    print(f'  {_n_holed} label(s) with holes: keeping the exterior ring only', flush=True)
+# Rebuild each cell from its exterior ring alone (this is what drops the holes), then
+# make_valid as a backstop for rings the raster polygonisation leaves non-simple (spikes,
+# pinch points). make_valid may itself return a MultiPolygon/GeometryCollection, which
+# would reintroduce the multi-ring flattening problem, so reduce to one part again after it.
+_geoms = shapely.make_valid(shapely.polygons(shapely.get_exterior_ring(_geoms)))
+_geoms = np.array([_largest_polygon(g) for g in _geoms], dtype=object)
+_geom = gpd.GeoSeries(_geoms, index=boundaries.index, crs=boundaries.crs)
+assert _geom.is_valid.all(), (
+    f"{int((~_geom.is_valid).sum())} boundary polygon(s) are still invalid after "
+    "normalisation; segger would fail later with a GEOS TopologyException."
+)
+assert (_geom.geom_type == "Polygon").all() and (_geom.interiors.map(len) == 0).all(), (
+    "boundary normalisation left a multi-part or holed geometry; get_coordinates() would "
+    "splice its rings together into a self-intersecting polygon."
+)
+boundaries = boundaries.assign(geometry=_geom)
+del _geoms, _geom
 
 # Xenium boundary schema: one row per polygon vertex (vertex_x/y float64). cell_id is cast
 # to STRING (via int64, so labels render as clean "1"/"2") to match the transcripts.parquet
