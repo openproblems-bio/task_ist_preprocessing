@@ -114,4 +114,7 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [ hightime, midcpu, veryhighmem ]
+      # veryhightime (24h), not hightime (12h): on the full MPII human-lung Xenium sample
+      # (~7M transcripts) comseg was killed by SLURM at exactly 12h00m04s (exit 140) in run
+      # 1VtkvymBi1tbnN on de.NBI.
+      label: [ veryhightime, midcpu, veryhighmem ]
