@@ -3113,10 +3113,6 @@ meta = [
   "description" : "Extract .uns metadata from an AnnData h5ad file or zarr store and write it to a yaml file.",
   "test_resources" : [
     {
-      "type" : "file",
-      "path" : "/resources_test/common/pancreas"
-    },
-    {
       "type" : "python_script",
       "path" : "test.py",
       "is_executable" : true
@@ -3200,9 +3196,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/utils/extract_uns_metadata",
     "viash_version" : "0.9.7",
-    "git_commit" : "b8223c2edcc67106f44b43e7e3fb68fcc1d5873b",
+    "git_commit" : "15d4854a25d924da8e7345f2b1e1e2790d16cf0f",
     "git_remote" : "https://github.com/openproblems-bio/openproblems",
-    "git_tag" : "v1.0.0-1446-gb8223c2e"
+    "git_tag" : "v1.0.0-1449-g15d4854a"
   },
   "package_config" : {
     "name" : "openproblems",
@@ -3211,14 +3207,12 @@ meta = [
     "info" : {
       "test_resources" : [
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/common",
-          "dest" : "resources_test/common"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/iANCWlytPOdNqPTv0000",
+          "dest" : "resources_test/openproblems/task_results_v4"
         },
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/openproblems",
-          "dest" : "resources_test/openproblems"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/8gS5evK2riIbyNwU0000",
+          "dest" : "resources_test/openproblems/task_results_v5"
         }
       ]
     },

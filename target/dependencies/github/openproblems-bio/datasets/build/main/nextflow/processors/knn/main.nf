@@ -3839,7 +3839,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/processors/knn",
     "viash_version" : "0.9.7",
-    "git_commit" : "2bb9ca440a9f32b8435ba6f91a165edbfa040710",
+    "git_commit" : "6bc6a59c4685c48255fbd188a410c994b0fc03ed",
     "git_remote" : "https://github.com/openproblems-bio/datasets"
   },
   "package_config" : {
@@ -3857,6 +3857,11 @@ meta = [
           "path" : "lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002",
           "dest" : "resources_test/common/openproblems_neurips2021",
           "strip_prefix" : "resources_test/datasets/openproblems_neurips2021/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "dest" : "resources_test/common/vannan2025_lung_xenium",
+          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
         }
       ]
     },
