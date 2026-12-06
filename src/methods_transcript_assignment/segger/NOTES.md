@@ -218,6 +218,40 @@ Nextflow runner labels: `[hightime, midcpu, highmem, gpuh100]`.
 
 ## Risk points / gotchas
 
+- **Boundary polygons must be ONE simple ring per cell — `get_coordinates()` silently
+  concatenates rings.** The Xenium boundary schema we write is one row per vertex, produced
+  with `boundaries['geometry'].get_coordinates()`. That call emits **every ring of a geometry
+  with no separator**: a polygon with a hole has its interior-ring vertices spliced into the
+  outer ring, and a MultiPolygon has its parts concatenated. segger rebuilds a polygon from
+  that flat list and gets a self-intersecting ring, which survives our export and only fails
+  much later, inside the `segger segment` subprocess, as
+  `GEOSException: TopologyException: unable to assign free hole to a shell` raised from
+  `segger/io/preprocessor.py` `cells.intersection(nuclei)` (~14 min into a GPU job).
+  **This is segmentation-dependent:** StarDist is star-convex, so its masks are always simply
+  connected and flattening is lossless — segger on StarDist passed in the very same run.
+  A general mask method (cellpose / cellposev4-SAM) emits ring-shaped and disconnected
+  labels, and the first such cell kills the whole task. Observed in run `1VtkvymBi1tbnN`
+  (de.NBI, MPII human-lung Xenium): deterministic, same coordinate on both attempts, only on
+  the `cellposev4` branch. `script.py` now normalises every cell to its largest part's
+  exterior ring, repairs it with `shapely.make_valid`, reduces again (make_valid can itself
+  return a MultiPolygon) and asserts single-ring validity before writing.
+
+  Two deliberate **limitations** of that normalisation, both affecting only the boundary
+  prior handed to segger, never the transcript assignment:
+  1. **Disconnected labels keep only their largest part.** The smaller fragments are dropped
+     from the polygon. **No transcripts are lost** — assignment is by `cell_id` and is
+     independent of the polygon, so transcripts in the dropped fragments still reach their
+     cell. Only the boundary given to the GNN is less faithful than the mask.
+  2. **Filling holes over-states the area of genuinely ring-shaped cells.** segger uses these
+     polygons only as a *prior* for building the graph (and, under `--prediction-mode cell`,
+     for the cell/nucleus intersection); the component's reported segmentation is segger's
+     own output, not these inputs. So the inflation does not propagate downstream.
+
+  Both are preferable to emitting invalid geometry that fails opaquely inside the subprocess.
+  Note also that we have no cell-vs-nucleus split: the **same** polygon set is written to both
+  `cell_boundaries.parquet` and `nucleus_boundaries.parquet`, so the intersection that crashed
+  is a self-intersection of identical geometry — a pure validity check in practice.
+
 - **Never start a continuation line in `script.py` with `|` — viash's Nextflow codegen
   deletes it (Groovy `stripMargin`).** viash embeds `script.py` into the Nextflow module
   (`target/nextflow/.../segger/main.nf`) as a Groovy string and runs it through
