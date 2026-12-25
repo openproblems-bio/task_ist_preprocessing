@@ -130,6 +130,11 @@ assay(sce, "corrected_counts")[rownames(res_split$purified_counts), colnames(res
 size_factors <- librarySizeFactors(assay(sce, "corrected_counts"))
 assay(sce, "normalized") <- assay(logNormCounts(sce, size_factors=size_factors, assay.type = "corrected_counts"),"logcounts")
 
+# Overwrite counts with purified counts (matching resolvi_correction) so downstream
+# metrics such as negative marker purity evaluate the corrected counts
+assay(sce, "counts") <- assay(sce, "corrected_counts")
+assay(sce, "corrected_counts") <- NULL
+
 # Write the final object to h5ad format
 cat("Writing to h5ad\n")
 dir.create(dirname(par$output), showWarnings = FALSE, recursive = TRUE)
